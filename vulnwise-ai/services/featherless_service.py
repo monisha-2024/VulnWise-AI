@@ -63,7 +63,7 @@ Pre-calculated Result:
 
     try:
         response = client.chat.completions.create(
-            model="meta-llama/Meta-Llama-3-8B-Instruct", # A solid default model often available on such platforms
+            model="Qwen/Qwen2.5-7B-Instruct", # A solid default model often available on such platforms
             messages=[
                 {"role": "system", "content": system_prompt.strip()},
                 {"role": "user", "content": user_prompt.strip()}
