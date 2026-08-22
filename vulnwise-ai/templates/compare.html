@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    
+    <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-white mb-4">Risk Comparison Demo</h1>
+        <p class="text-xl text-slate-400">Same Vulnerability. Different Context. Different Priority.</p>
+    </div>
+
+    <!-- The Vulnerability (Shared Context) -->
+    <div class="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6 mb-12 max-w-3xl mx-auto text-center">
+        <h2 class="text-lg font-semibold text-slate-300 mb-2 uppercase tracking-wider">The Vulnerability</h2>
+        <div class="flex justify-center items-baseline gap-4 mb-2">
+            <span class="text-2xl font-bold text-white font-mono">CVE-2023-99999</span>
+            <span class="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-sm font-bold border border-red-500/30">CVSS: 9.8 (Critical)</span>
+        </div>
+        <p class="text-slate-400 text-sm">Remote Code Execution vulnerability in a common web framework.</p>
+    </div>
+
+    <!-- The Scenarios -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Scenario A: Personal Laptop -->
+        <div class="bg-cyber-panel rounded-xl border border-slate-700/50 shadow-lg overflow-hidden flex flex-col transition-transform hover:-translate-y-1">
+            <div class="bg-slate-800/80 px-6 py-4 border-b border-slate-700/50 text-center">
+                <h3 class="text-xl font-bold text-white">Scenario A</h3>
+                <p class="text-slate-400 text-sm">Personal Developer Laptop</p>
+            </div>
+            
+            <div class="p-6 flex-grow border-b border-slate-700/50">
+                <h4 class="text-xs font-bold text-slate-500 uppercase mb-4">System Context</h4>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex justify-between">
+                        <span class="text-slate-400">Asset Criticality</span>
+                        <span class="text-white">Low</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-slate-400">Internet Exposed</span>
+                        <span class="text-white">No</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-slate-400">Sensitive Data</span>
+                        <span class="text-white">No</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-slate-400">Exploit Available</span>
+                        <span class="text-white">No</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="p-6 bg-slate-900/30 text-center">
+                <h4 class="text-xs font-bold text-slate-500 uppercase mb-4">VulnWise Result</h4>
+                <div class="flex justify-center items-center gap-6 mb-4">
+                    <div class="text-center">
+                        <span class="block text-4xl font-extrabold text-white">42</span>
+                        <span class="text-xs text-slate-500">Score</span>
+                    </div>
+                    <div class="h-12 w-px bg-slate-700"></div>
+                    <div class="text-center">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
+                            <div class="w-2 h-2 rounded-full bg-yellow-500"></div> MEDIUM
+                        </span>
+                    </div>
+                </div>
+                <form action="{{ url_for('analyze') }}" method="POST">
+                    <!-- Hidden inputs to auto-fill analysis for Scenario A -->
+                    <input type="hidden" name="cve_id" value="CVE-2023-99999">
+                    <input type="hidden" name="cvss_score" value="9.8">
+                    <input type="hidden" name="severity" value="Critical">
+                    <input type="hidden" name="exploit_available" value="No">
+                    <input type="hidden" name="description" value="RCE in common framework.">
+                    <input type="hidden" name="asset_name" value="Personal Laptop">
+                    <input type="hidden" name="asset_criticality" value="Low">
+                    <input type="hidden" name="internet_exposed" value="No">
+                    <input type="hidden" name="sensitive_data" value="No">
+                    <input type="hidden" name="business_importance" value="Low">
+                    <button type="submit" class="w-full mt-4 bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">Run Analysis</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Scenario B: Banking Server -->
+        <div class="bg-cyber-panel rounded-xl border border-cyber-primary/50 shadow-[0_0_20px_rgba(59,130,246,0.15)] overflow-hidden flex flex-col transition-transform hover:-translate-y-1 relative">
+            
+            <div class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg z-10">
+                HIGH RISK
+            </div>
+            
+            <div class="bg-slate-800/80 px-6 py-4 border-b border-slate-700/50 text-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-red-500/5"></div>
+                <h3 class="text-xl font-bold text-white relative">Scenario B</h3>
+                <p class="text-slate-400 text-sm relative">Online Banking Server</p>
+            </div>
+            
+            <div class="p-6 flex-grow border-b border-slate-700/50">
+                <h4 class="text-xs font-bold text-slate-500 uppercase mb-4">System Context</h4>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex justify-between">
+                        <span class="text-slate-400">Asset Criticality</span>
+                        <span class="text-red-400 font-medium">Critical</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-slate-400">Internet Exposed</span>
+                        <span class="text-red-400 font-medium">Yes</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-slate-400">Sensitive Data</span>
+                        <span class="text-red-400 font-medium">Yes (Financial)</span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-slate-400">Exploit Available</span>
+                        <span class="text-red-400 font-medium">Yes</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="p-6 bg-slate-900/30 text-center">
+                <h4 class="text-xs font-bold text-slate-500 uppercase mb-4">VulnWise Result</h4>
+                <div class="flex justify-center items-center gap-6 mb-4">
+                    <div class="text-center">
+                        <span class="block text-4xl font-extrabold text-white">94</span>
+                        <span class="text-xs text-slate-500">Score</span>
+                    </div>
+                    <div class="h-12 w-px bg-slate-700"></div>
+                    <div class="text-center">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-red-500/20 text-red-400 border border-red-500/30">
+                            <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div> CRITICAL
+                        </span>
+                    </div>
+                </div>
+                <form action="{{ url_for('analyze') }}" method="POST">
+                    <!-- Hidden inputs to auto-fill analysis for Scenario B -->
+                    <input type="hidden" name="cve_id" value="CVE-2023-99999">
+                    <input type="hidden" name="cvss_score" value="9.8">
+                    <input type="hidden" name="severity" value="Critical">
+                    <input type="hidden" name="exploit_available" value="Yes">
+                    <input type="hidden" name="description" value="RCE in common framework.">
+                    <input type="hidden" name="asset_name" value="Online Banking Server">
+                    <input type="hidden" name="asset_criticality" value="Critical">
+                    <input type="hidden" name="internet_exposed" value="Yes">
+                    <input type="hidden" name="sensitive_data" value="Yes">
+                    <input type="hidden" name="business_importance" value="Critical">
+                    <button type="submit" class="w-full mt-4 bg-cyber-primary hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors">Run Analysis</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

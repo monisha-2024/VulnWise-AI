@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+    
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">Vulnerability History</h1>
+        <p class="text-slate-400">Previous vulnerability triage analyses and remediation tracking.</p>
+    </div>
+
+    <div class="bg-cyber-panel rounded-xl border border-slate-700/50 shadow-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-800/50 border-b border-slate-700/50">
+                        <th class="py-4 px-6 font-semibold text-sm text-slate-300 uppercase tracking-wider">Date</th>
+                        <th class="py-4 px-6 font-semibold text-sm text-slate-300 uppercase tracking-wider">CVE ID</th>
+                        <th class="py-4 px-6 font-semibold text-sm text-slate-300 uppercase tracking-wider">Asset</th>
+                        <th class="py-4 px-6 font-semibold text-sm text-slate-300 uppercase tracking-wider">Score</th>
+                        <th class="py-4 px-6 font-semibold text-sm text-slate-300 uppercase tracking-wider">Priority</th>
+                        <th class="py-4 px-6 font-semibold text-sm text-slate-300 uppercase tracking-wider">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700/50">
+                    {% for record in records %}
+                    <tr class="hover:bg-slate-800/30 transition-colors">
+                        <td class="py-4 px-6 text-slate-400 text-sm">{{ record.date_analyzed.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td class="py-4 px-6 text-white font-mono font-medium">{{ record.cve_id }}</td>
+                        <td class="py-4 px-6 text-slate-300">{{ record.asset_name }}</td>
+                        <td class="py-4 px-6">
+                            <span class="font-bold text-white">{{ record.risk_score }}</span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold
+                                {% if record.priority == 'Critical' %} bg-red-500/20 text-red-400
+                                {% elif record.priority == 'High' %} bg-orange-500/20 text-orange-400
+                                {% elif record.priority == 'Medium' %} bg-yellow-500/20 text-yellow-400
+                                {% else %} bg-green-500/20 text-green-400 {% endif %}
+                            ">
+                                {{ record.priority | upper }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6">
+                            <select onchange="updateStatus({{ record.id }}, this.value)" class="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-sm text-white focus:outline-none focus:border-cyber-primary">
+                                <option value="Open" {% if record.status == 'Open' %}selected{% endif %}>Open</option>
+                                <option value="In Progress" {% if record.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Resolved" {% if record.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            </select>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="py-12 text-center text-slate-400">
+                            <div class="flex flex-col items-center justify-center">
+                                <i data-lucide="inbox" class="w-12 h-12 text-slate-600 mb-3"></i>
+                                <p>No vulnerability history found.</p>
+                                <a href="{{ url_for('analyze') }}" class="text-cyber-primary hover:underline mt-2">Analyze a vulnerability</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function updateStatus(recordId, status) {
+    try {
+        const response = await fetch(`/history/${recordId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: status })
+        });
+        
+        if (response.ok) {
+            // Optional: Show a toast notification here
+            console.log('Status updated successfully');
+        }
+    } catch (error) {
+        console.error('Error updating status:', error);
+    }
+}
+</script>
+{% endblock %}

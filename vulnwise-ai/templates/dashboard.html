@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-12">
+    
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white">Analysis Results</h1>
+            <p class="text-slate-400">Personalised triage for {{ result.cve_id }} on {{ result.system_context.asset_name }}</p>
+        </div>
+        <button onclick="window.print()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i> Generate Security Report
+        </button>
+    </div>
+
+    <!-- Top Stats Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        
+        <!-- Risk Score Card -->
+        <div class="bg-cyber-panel p-6 rounded-xl border border-slate-700/50 shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-24 h-24 opacity-10 {% if result.priority == 'Critical' %}bg-red-500{% elif result.priority == 'High' %}bg-orange-500{% elif result.priority == 'Medium' %}bg-yellow-500{% else %}bg-green-500{% endif %} rounded-bl-full"></div>
+            
+            <h3 class="text-sm font-semibold text-slate-400 mb-1 uppercase tracking-wider">Personalised Risk Score</h3>
+            <div class="flex items-baseline gap-2 mb-2">
+                <span class="text-5xl font-extrabold text-white">{{ result.risk_score }}</span>
+                <span class="text-xl text-slate-500">/ 100</span>
+            </div>
+            
+            <!-- Dynamic Priority Badge -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold mt-2
+                {% if result.priority == 'Critical' %} bg-red-500/20 text-red-400 border border-red-500/30
+                {% elif result.priority == 'High' %} bg-orange-500/20 text-orange-400 border border-orange-500/30
+                {% elif result.priority == 'Medium' %} bg-yellow-500/20 text-yellow-400 border border-yellow-500/30
+                {% else %} bg-green-500/20 text-green-400 border border-green-500/30 {% endif %}
+            ">
+                {% if result.priority == 'Critical' %} <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
+                {% elif result.priority == 'High' %} <div class="w-2 h-2 rounded-full bg-orange-500"></div>
+                {% elif result.priority == 'Medium' %} <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                {% else %} <div class="w-2 h-2 rounded-full bg-green-500"></div> {% endif %}
+                {{ result.priority | upper }}
+            </div>
+        </div>
+
+        <!-- SLA Card -->
+        <div class="bg-cyber-panel p-6 rounded-xl border border-slate-700/50 shadow-lg">
+            <h3 class="text-sm font-semibold text-slate-400 mb-4 uppercase tracking-wider">Recommended SLA</h3>
+            <div class="flex items-center gap-4">
+                <div class="bg-blue-500/10 p-3 rounded-lg">
+                    <i data-lucide="clock" class="text-blue-400 w-8 h-8"></i>
+                </div>
+                <div>
+                    <p class="text-lg font-bold text-white">{{ result.recommended_timeline }}</p>
+                    <p class="text-sm text-slate-400">Based on priority level</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Baseline CVSS (for comparison) -->
+        <div class="bg-cyber-panel p-6 rounded-xl border border-slate-700/50 shadow-lg">
+            <h3 class="text-sm font-semibold text-slate-400 mb-1 uppercase tracking-wider">Base CVSS Score</h3>
+            <div class="flex items-baseline gap-2 mb-2">
+                <span class="text-4xl font-bold text-slate-300">{{ result.cvss }}</span>
+                <span class="text-lg text-slate-500">/ 10</span>
+            </div>
+            <p class="text-sm text-slate-400">Contextual score supersedes base severity.</p>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left Column (Factors & Actions) -->
+        <div class="lg:col-span-1 space-y-8">
+            
+            <!-- Why? Risk Factors -->
+            <div class="bg-cyber-panel rounded-xl border border-slate-700/50 shadow-lg overflow-hidden">
+                <div class="bg-slate-800/50 px-5 py-4 border-b border-slate-700/50">
+                    <h3 class="font-bold text-white flex items-center gap-2">
+                        <i data-lucide="target" class="text-cyber-accent w-4 h-4"></i>
+                        Risk Factors (Why?)
+                    </h3>
+                </div>
+                <div class="p-5">
+                    <ul class="space-y-3">
+                        {% for factor in result.risk_factors %}
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="alert-circle" class="text-cyber-warning w-5 h-5 flex-shrink-0 mt-0.5"></i>
+                            <span class="text-slate-300 text-sm">{{ factor }}</span>
+                        </li>
+                        {% else %}
+                        <li class="text-slate-400 italic">No significant risk factors identified for this context.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Recommended Actions -->
+            <div class="bg-cyber-panel rounded-xl border border-slate-700/50 shadow-lg overflow-hidden">
+                <div class="bg-slate-800/50 px-5 py-4 border-b border-slate-700/50">
+                    <h3 class="font-bold text-white flex items-center gap-2">
+                        <i data-lucide="check-square" class="text-cyber-primary w-4 h-4"></i>
+                        Recommended Actions
+                    </h3>
+                </div>
+                <div class="p-5">
+                    <ol class="space-y-4">
+                        {% for action in result.recommended_actions %}
+                        <li class="flex gap-3">
+                            <span class="bg-blue-500/20 text-blue-400 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                {{ loop.index }}
+                            </span>
+                            <span class="text-slate-300 text-sm">{{ action }}</span>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Right Column (AI Explanation & Details) -->
+        <div class="lg:col-span-2 space-y-8">
+            
+            <!-- Explainable AI Section -->
+            <div class="bg-gradient-to-br from-cyber-panel to-slate-800 rounded-xl border border-slate-700/50 shadow-lg overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-700/50 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="bot" class="text-purple-400 w-5 h-5"></i>
+                        Explainable AI
+                    </h3>
+                    <span class="text-xs font-mono text-purple-400 bg-purple-400/10 px-2 py-1 rounded">Powered by Featherless</span>
+                </div>
+                <div class="p-6">
+                    <h4 class="text-sm font-semibold text-slate-400 mb-3">Why did VulnWise prioritize this vulnerability?</h4>
+                    <div class="prose prose-invert max-w-none text-slate-300 leading-relaxed bg-slate-900/50 p-4 rounded-lg border border-slate-700/30">
+                        {{ result.explanation }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Context Summary -->
+            <div class="bg-cyber-panel rounded-xl border border-slate-700/50 shadow-lg overflow-hidden">
+                <div class="bg-slate-800/50 px-6 py-4 border-b border-slate-700/50">
+                    <h3 class="font-bold text-white flex items-center gap-2">
+                        <i data-lucide="file-json" class="text-slate-400 w-4 h-4"></i>
+                        Analysis Context Record
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3">Vulnerability</h4>
+                            <dl class="space-y-2 text-sm">
+                                <div class="flex justify-between border-b border-slate-700/50 pb-1">
+                                    <dt class="text-slate-400">CVE ID</dt>
+                                    <dd class="text-white font-mono">{{ result.cve_id }}</dd>
+                                </div>
+                                <div class="flex justify-between border-b border-slate-700/50 pb-1">
+                                    <dt class="text-slate-400">Severity</dt>
+                                    <dd class="text-white">{{ result.severity }}</dd>
+                                </div>
+                                <div class="flex justify-between pb-1">
+                                    <dt class="text-slate-400">Exploit Available</dt>
+                                    <dd class="text-white">{{ result.system_context.exploit_available | default('N/A') }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-500 uppercase mb-3">System</h4>
+                            <dl class="space-y-2 text-sm">
+                                <div class="flex justify-between border-b border-slate-700/50 pb-1">
+                                    <dt class="text-slate-400">Asset</dt>
+                                    <dd class="text-white">{{ result.system_context.asset_name }}</dd>
+                                </div>
+                                <div class="flex justify-between border-b border-slate-700/50 pb-1">
+                                    <dt class="text-slate-400">Criticality</dt>
+                                    <dd class="text-white">{{ result.system_context.asset_criticality }}</dd>
+                                </div>
+                                <div class="flex justify-between border-b border-slate-700/50 pb-1">
+                                    <dt class="text-slate-400">Internet Exposed</dt>
+                                    <dd class="text-white">{{ "Yes" if result.system_context.internet_exposed else "No" }}</dd>
+                                </div>
+                                <div class="flex justify-between pb-1">
+                                    <dt class="text-slate-400">Sensitive Data</dt>
+                                    <dd class="text-white">{{ "Yes" if result.system_context.sensitive_data else "No" }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Print Styles for Report -->
+<style>
+    @media print {
+        body { background: white; color: black; }
+        .bg-cyber-dark, .bg-cyber-panel, .bg-slate-900\/50, .bg-slate-800\/50 { background: white !important; }
+        .text-white, .text-slate-300, .text-slate-400 { color: black !important; }
+        .border-slate-700\/50 { border-color: #ddd !important; }
+        nav, footer, button { display: none !important; }
+        main { padding: 0 !important; }
+    }
+</style>
+{% endblock %}
